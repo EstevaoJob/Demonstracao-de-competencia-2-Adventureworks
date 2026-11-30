@@ -1,0 +1,25 @@
+name: olap_etl_sqlserver
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: olap_etl_adventureworks_sqlserver
+    restart: "no"
+    mem_limit: 3g
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD}
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - sqlserver
+
+volumes:
+  sqlserver_data:
+    name: olap_etl_adventureworks_sqlserver_data
+
+networks:
+  sqlserver:
+    name: olap_etl_adventureworks

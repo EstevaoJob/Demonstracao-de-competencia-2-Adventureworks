@@ -1,0 +1,103 @@
+@startuml star_schema
+hide methods
+hide stereotypes
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+}
+
+entity "fato_vendas" as fato {
+  * venda_sk : bigint <<PK>>
+  --
+  * data_sk : integer <<FK>>
+  * produto_sk : integer <<FK>>
+  * cliente_sk : integer <<FK>>
+  * territorio_sk : integer <<FK>>
+  * vendedor_sk : integer <<FK>>
+  * sales_order_id : integer <<NK>>
+  * sales_order_detail_id : integer <<NK>>
+  --
+  quantidade : integer
+  preco_unitario : numeric(19,4)
+  percentual_desconto : numeric(9,6)
+  valor_linha : numeric(19,4)
+  custo_padrao : numeric(19,4)
+  total_pedido : numeric(19,4)
+  data_modificacao_origem : timestamp
+}
+
+entity "dim_data" as dim_data {
+  * data_sk : integer <<PK>>
+  --
+  * data : date
+  ano : smallint
+  trimestre : smallint
+  mes : smallint
+  nome_mes : varchar
+  semana : smallint
+  dia_semana : smallint
+}
+
+entity "dim_produto" as produto {
+  * produto_sk : integer <<PK>>
+  --
+  * product_id : integer <<NK>>
+  nome : varchar
+  numero_produto : varchar
+  categoria : varchar
+  subcategoria : varchar
+  custo_padrao : numeric(19,4)
+  preco_lista : numeric(19,4)
+  data_inicio_venda : date
+  data_fim_venda : date
+}
+
+entity "dim_cliente" as cliente {
+  * cliente_sk : integer <<PK>>
+  --
+  * customer_id : integer <<NK>>
+  tipo_cliente : varchar
+  nome : varchar
+  person_id : integer
+  store_id : integer
+}
+
+entity "dim_territorio" as territorio {
+  * territorio_sk : integer <<PK>>
+  --
+  * territory_id : integer <<NK>>
+  nome : varchar
+  pais_codigo : char(3)
+  grupo : varchar
+}
+
+entity "dim_vendedor" as vendedor {
+  * vendedor_sk : integer <<PK>>
+  --
+  * business_entity_id : integer <<NK>>
+  territory_id : integer
+  nome : varchar
+  quota : numeric(19,4)
+  comissao_pct : numeric(9,6)
+}
+
+dim_data ||--o{ fato : "data_sk"
+produto ||--o{ fato : "produto_sk"
+cliente ||--o{ fato : "cliente_sk"
+territorio ||--o{ fato : "territorio_sk"
+vendedor ||--o{ fato : "vendedor_sk"
+
+note right of fato
+  Granularidade:
+  uma linha por
+  SalesOrderDetail
+  (pedido + linha)
+end note
+
+note bottom of fato
+  Fonte: AdventureWorks OLTP
+  Sales.SalesOrderHeader + Sales.SalesOrderDetail
+end note
+@enduml

@@ -1,0 +1,33 @@
+name: olap_etl_airflow
+
+services:
+  airflow:
+    image: apache/airflow:3.3.2
+    container_name: olap_etl_airflow_standalone
+    restart: "no"
+    command: standalone
+    mem_limit: 2560m
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+    volumes:
+      - airflow_home:/opt/airflow
+      - ../dags:/opt/airflow/dags:ro
+    networks:
+      - sqlserver
+      - postgres
+
+volumes:
+  airflow_home:
+    name: olap_etl_airflow_home
+
+networks:
+  sqlserver:
+    external: true
+    name: olap_etl_adventureworks
+  postgres:
+    external: true
+    name: olap_etl_dw_network

@@ -1,0 +1,31 @@
+name: ${COMPOSE_PROJECT_NAME:-olap_etl_dw}
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    container_name: ${COMPOSE_PROJECT_NAME:-olap_etl_dw}_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dwh_olap}
+      POSTGRES_USER: ${POSTGRES_USER:-olap_dw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54329}:5432"
+    volumes:
+      - olap_etl_dw_postgres_data:/var/lib/postgresql/data
+    networks:
+      - olap_etl_dw_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  olap_etl_dw_postgres_data:
+    name: ${COMPOSE_PROJECT_NAME:-olap_etl_dw}_postgres_data
+
+networks:
+  olap_etl_dw_network:
+    name: ${COMPOSE_PROJECT_NAME:-olap_etl_dw}_network
+    driver: bridge
